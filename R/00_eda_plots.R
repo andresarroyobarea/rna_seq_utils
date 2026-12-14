@@ -247,3 +247,39 @@ barplot_gene_detection <- function(
     )
 }
 
+# Save grid plot
+save_grid_plot_png <- function(plot_expr, filename, width = 10, height = 8, res = 300) {
+  grDevices::png(
+    filename = filename,
+    width = width,
+    height = height,
+    units = "in",
+    res = res,
+    bg = "white"
+  )
+  on.exit(grDevices::dev.off(), add = TRUE)
+  print(plot_expr)
+  invisible(filename)
+}
+
+# Sae heatmap
+save_pheatmap_png <- function(mat, filename, width = 10.5, height = 8.5, res = 300, ...) {
+  grDevices::png(
+    filename = filename,
+    width = width,
+    height = height,
+    units = "in",
+    res = res,
+    bg = "white"
+  )
+  on.exit(grDevices::dev.off(), add = TRUE)
+  pheatmap::pheatmap(mat = mat, ...)
+  invisible(filename)
+}
+
+# Clean samples ids.
+clean_sample_ids <- function(ids, pattern) {
+  if (is.null(pattern) || !nzchar(pattern)) return(ids)
+  sub(pattern, "", ids)
+}
+
