@@ -14,7 +14,7 @@ process_DE_results <- function(
   # DESeq2 results
   res_df <- res %>%
     as.data.frame() %>%
-    tibble::rownames_to_column("ENSEMBL_ID") %>%
+    tibble::rownames_to_column("gene_id") %>%
     dplyr::mutate(
       differentially_expressed = dplyr::if_else(
         abs(log2FoldChange) > lfc_threshold &
@@ -38,25 +38,25 @@ process_DE_results <- function(
   # Shrunken LFC
   res_shrink_df <- res_shrink %>%
     as.data.frame() %>%
-    tibble::rownames_to_column("ENSEMBL_ID") %>%
+    tibble::rownames_to_column("gene_id") %>%
     dplyr::select(
-      ENSEMBL_ID,
+      gene_id,
       log2FoldChange_shrink = log2FoldChange
     )
   
   # Gene metadata
   gene_metadata_df <- gene_metadata %>%
-    tibble::rownames_to_column("ENSEMBL_ID") %>%
+    #tibble::rownames_to_column("ENSEMBL_ID") %>%
     dplyr::select(
-      ENSEMBL_ID,
-      gene_name,
-      Chr
+      gene_id,
+      gene_symbol,
+      gene_chr
     ) %>%
     # Add ensembl id in features without gene name
     dplyr::mutate(
       gene_name = case_when(
-        is.na(gene_name) ~ ENSEMBL_ID,
-        TRUE ~ gene_name
+        is.na(gene_symbol) ~ gene_id,
+        TRUE ~ gene_symbol
       )
     )
   
@@ -64,15 +64,15 @@ process_DE_results <- function(
   res_df %>%
     dplyr::left_join(
       gene_metadata_df,
-      by = "ENSEMBL_ID"
+      by = "gene_id"
     ) %>%
     dplyr::left_join(
       res_shrink_df,
-      by = "ENSEMBL_ID"
+      by = "gene_id"
     ) %>%
     dplyr::relocate(
       gene_name,
-      .after = ENSEMBL_ID
+      .after = gene_id
     ) %>%
     dplyr::relocate(
       log2FoldChange_shrink,
